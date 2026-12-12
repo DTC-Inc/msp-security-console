@@ -50,3 +50,7 @@ CREATE TABLE sec_dotnet_finding (
   PRIMARY KEY (device_id, cve)
 );
 CREATE INDEX ix_secdnf_cve ON sec_dotnet_finding (cve);
+
+-- Months already loaded were read before the Framework's products were kept: forget when each was last read, so the next
+-- sweep reads every month once more (src/windows.rs `months_to_load` loads a month with no recorded revision).
+UPDATE sec_msrc_doc SET current_release_date = NULL;

@@ -495,6 +495,7 @@ pub struct DotnetFinding { pub device_id: i64, pub cve: String, pub state: &'sta
 /// a .NET update installed whose month can't be told, is `unknown`: never fixed. No fixes held for its build: no state.
 /// `assumed_kb`: closed only through the Windows update while a .NET-only update of the same CVE isn't installed: the device is
 /// fixed if it runs the .NET version the Windows update serves (4.6.2 or older on 14393), and still needs this KB if it runs 4.8.
+/// Which it runs isn't known, so the CVE is a finding with state `unknown` (keeping this note), never `patched`.
 pub fn dotnet_device(device_id: i64, rev: Option<i64>, windows_installed: &[String], u: &DotnetUpdates, fixes: &[DotnetFix], windows_fixes: &[Fix]) -> (DotnetDevice, Vec<DotnetFinding>) {
     let mut d = DotnetDevice { dotnet_state: None, dotnet_cve_count: None, dotnet_exploited_count: None, dotnet_critical_count: None, dotnet_needed_kb: None,
         dotnet_pending_kb: None, dotnet_failed_kb: None, dotnet_failed_at: None, dotnet_assumed_kb: None };
@@ -517,14 +518,17 @@ pub fn dotnet_device(device_id: i64, rev: Option<i64>, windows_installed: &[Stri
         }
         let mut kbs: Vec<&str> = list.iter().map(|f| f.kb.as_str()).collect();
         kbs.sort(); kbs.dedup();
+        // Closed only through the Windows update while a .NET-only update of the CVE isn't installed: which Framework the device runs
+        // isn't known, so this is `unknown` with the KB it may still need, never `patched`.
+        let mut only_windows: Option<String> = None;
         if by_windows && !by_kb && !later {
             let only: Vec<&str> = kbs.iter().copied().filter(|k| embedded(k).is_none()).collect();
-            if !only.is_empty() { assumed = Some(only.join(" or ")); }
+            if !only.is_empty() { only_windows = Some(only.join(" or ")); assumed = Some(only.join(" or ")); }
         }
-        if by_kb || later || by_windows { continue; }
+        if by_kb || later || (by_windows && only_windows.is_none()) { continue; }
         let exploited = list.iter().any(|f| f.exploited);
         let severity = if list.iter().any(|f| f.severity.as_deref() == Some("critical")) { Some("critical".to_string()) } else { list[0].severity.clone() };
-        findings.push(DotnetFinding { device_id, cve: cve.to_string(), state: if unresolved || !has_data { "unknown" } else { "vulnerable" }, kb: kbs.join(" or "),
+        findings.push(DotnetFinding { device_id, cve: cve.to_string(), state: if unresolved || !has_data || only_windows.is_some() { "unknown" } else { "vulnerable" }, kb: only_windows.clone().unwrap_or_else(|| kbs.join(" or ")),
             severity, exploited, title: list[0].title.clone(), release: list.iter().map(|f| f.release.clone()).min().unwrap_or_default() });
     }
     let crit = |f: &DotnetFinding| f.severity.as_deref() == Some("critical");

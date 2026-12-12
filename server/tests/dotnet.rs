@@ -129,8 +129,10 @@ fn build_14393s_dotnet_fix_is_the_windows_cumulative_update() {
     // A revision at or past it counts, from the build or from the Windows update it installed; one below doesn't.
     for (what, rev, win) in [("revision from the build", Some(9782), vec![]), ("a later revision", Some(9900), vec![]), ("the Windows update installed", None, vec!["5134786"])] {
         let (d, f) = run(14393, true, rev, &win, &DotnetUpdates::default());
-        assert_eq!((d.dotnet_state, f.len()), (Some("patched"), 0), "{what}");
-        // ...but the 4.8 update is a separate KB, and which version the device runs isn't known: said, not assumed away.
+        // The 4.8 update is a separate KB and which Framework the device runs isn't known: a finding with state `unknown` naming that
+        // KB, never `patched`, and never counted as open.
+        assert_eq!((d.dotnet_state, d.dotnet_cve_count, d.dotnet_needed_kb.as_deref()), (Some("unknown"), Some(0), None), "{what}");
+        assert_eq!(f.iter().map(|x| (x.state, x.kb.as_str())).collect::<Vec<_>>(), [("unknown", "5137295")], "{what}");
         assert_eq!(d.dotnet_assumed_kb.as_deref(), Some("5137295"), "{what}");
     }
     let below = run(14393, true, Some(9781), &[], &upd(&[("5136000", "2026-11")]));
@@ -139,7 +141,7 @@ fn build_14393s_dotnet_fix_is_the_windows_cumulative_update() {
     let both = run(14393, true, Some(9782), &["5134786"], &upd(&[("5137295", "2026-12")]));
     assert_eq!((both.0.dotnet_state, both.0.dotnet_assumed_kb), (Some("patched"), None));
     // The client release on 14393 (Windows 10 1607) is the same.
-    assert_eq!(run(14393, false, Some(9782), &[], &DotnetUpdates::default()).0.dotnet_state, Some("patched"));
+    assert_eq!(run(14393, false, Some(9782), &[], &DotnetUpdates::default()).0.dotnet_state, Some("unknown"));
 }
 
 #[test]
@@ -268,27 +270,40 @@ async fn the_jobs_match_the_framework_and_the_ops_open_each_count(db: TestDb) {
     assert_eq!(count(&db.pool, "SELECT count(*) FROM os_patch WHERE kind = 'dotnet'").await, 2, "the waiting one and the failed one, beside the OS rows");
     let m = Msrc::new(&format!("{base}/msrc"), http.clone());
     let o = m.sync(&db.pool).await.unwrap();
-    assert_eq!(o.detail["match"]["dotnet_by_state"], json!({ "vulnerable": 2, "unknown": 1, "patched": 2 }), "{}", o.detail);
+    assert_eq!(o.detail["match"]["dotnet_by_state"], json!({ "vulnerable": 2, "unknown": 2, "patched": 1 }), "{}", o.detail);
     assert_eq!(o.detail["match"]["by_state"], json!({ "patched": 3, "unknown": 2 }), "the Windows states are the Windows match's, unchanged: {}", o.detail);
     assert_eq!(count(&db.pool, "SELECT count(*) FROM sec_msrc_dotnet_fix WHERE cve = 'CVE-2026-142748' AND release = '2026-12'").await, 20);
     // Read again: the same, and a second NinjaOne sweep (the two-day overlap) changes nothing.
     NinjaOs::new(ninja).sync(&db.pool).await.unwrap();
     let again = m.sync(&db.pool).await.unwrap();
     assert_eq!(again.detail["match"]["dotnet_by_state"], o.detail["match"]["dotnet_by_state"]);
+    // An instance that loaded the month before this change holds its Windows rows and no Framework ones, and Microsoft hasn't
+    // revised the month since: only migration 0033's reset makes the next sweep read it once more.
+    msp_console::on_pool!(&db.pool, p, _ => { sqlx::query("DELETE FROM sec_msrc_dotnet_fix").execute(p).await.unwrap(); });
+    let stale = m.sync(&db.pool).await.unwrap();
+    assert_eq!(stale.detail["months_loaded"].as_i64(), Some(0), "an already-read month isn't read again: {}", stale.detail);
+    assert_eq!(count(&db.pool, "SELECT count(*) FROM sec_msrc_dotnet_fix").await, 0);
+    let reset = include_str!("../migrations/sqlite/0033_dotnet.sql").lines().find(|l| l.starts_with("UPDATE sec_msrc_doc")).expect("the migration resets the loaded months");
+    assert_eq!(Some(reset), include_str!("../migrations/postgres/0033_dotnet.sql").lines().find(|l| l.starts_with("UPDATE sec_msrc_doc")));
+    msp_console::on_pool!(&db.pool, p, _ => { sqlx::query(reset).execute(p).await.unwrap(); });
+    let after = m.sync(&db.pool).await.unwrap();
+    assert_eq!(after.detail["months_loaded"].as_i64(), Some(1), "{}", after.detail);
+    assert_eq!(count(&db.pool, "SELECT count(*) FROM sec_msrc_dotnet_fix WHERE cve = 'CVE-2026-142748' AND release = '2026-12'").await, 20);
+    assert_eq!(after.detail["match"]["dotnet_by_state"], o.detail["match"]["dotnet_by_state"]);
 
     let store = Store::new(db.pool.clone());
     let a = op(&store, json!({ "op": "windows.devices", "params": {} })).await;
     assert_eq!(a["totals"], json!({ "devices": 5, "vulnerable": 0, "unknown": 2, "patched": 3, "untracked": 0 }), "{a}");
-    assert_eq!(a["dotnet_totals"], json!({ "vulnerable": 2, "unknown": 1, "patched": 2 }), "{a}");
+    assert_eq!(a["dotnet_totals"], json!({ "vulnerable": 2, "unknown": 2, "patched": 1 }), "{a}");
     let rows = a["data"].as_array().unwrap();
-    assert_eq!(rows.iter().map(|r| r["device_id"].as_i64().unwrap()).collect::<Vec<_>>(), [801, 805, 803, 802, 804], "worst first, by the worse of Windows and .NET: {a}");
+    assert_eq!(rows.iter().map(|r| r["device_id"].as_i64().unwrap()).collect::<Vec<_>>(), [801, 805, 803, 804, 802], "worst first, by the worse of Windows and .NET: {a}");
     let by = |id: i64| rows.iter().find(|r| r["device_id"] == id).unwrap();
     let d = by(801);
     assert_eq!((d["state"].as_str(), d["dotnet_state"].as_str(), d["dotnet_needed_kb"].as_str(), d["dotnet_pending_kb"].as_str(), d["dotnet_failed_kb"].as_str(), d["dotnet_cve_count"].as_i64()),
                (Some("patched"), Some("vulnerable"), Some("5137285 or 5137288"), Some("5137288"), Some("5137285"), Some(1)), "{d}");
     assert!(d["update_pending_kb"].is_null() && d["update_failed_kb"].is_null(), "the Framework's waiting update isn't a Windows one: {d}");
     assert_eq!((by(802)["dotnet_state"].as_str(), by(802)["dotnet_assumed_kb"].is_null()), (Some("patched"), true));
-    assert_eq!((by(804)["dotnet_state"].as_str(), by(804)["dotnet_assumed_kb"].as_str()), (Some("patched"), Some("5137295")), "the Windows update closes the 3.5 and 4.6.2 fix; 4.8 is said");
+    assert_eq!((by(804)["dotnet_state"].as_str(), by(804)["dotnet_assumed_kb"].as_str()), (Some("unknown"), Some("5137295")), "the Windows update closes the 3.5 and 4.6.2 fix; 4.8 may still need its own, so unknown");
     assert_eq!((by(803)["state"].as_str(), by(803)["dotnet_state"].as_str(), by(803)["dotnet_cve_count"].as_i64()), (Some("unknown"), Some("unknown"), Some(0)), "Server 2025 with nothing read: unknown, not fixed");
     assert_eq!((by(805)["state"].as_str(), by(805)["dotnet_state"].as_str()), (Some("unknown"), Some("vulnerable")), "24H2 on the same build 26100 with only November's update");
     // A state narrows to the .NET one, and a CVE's device count opens exactly its devices.

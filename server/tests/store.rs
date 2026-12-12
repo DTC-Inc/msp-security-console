@@ -71,7 +71,7 @@ fn the_sqlite_migrations_are_the_ones_an_existing_store_already_has() {
         (30, "blackpoint".into(), "dd2f902e3f572aaca04d7906220ded20d7ca4ff552e42a7b15d3307491ae76d44794d7565bf222719b9d8301167f6f01".into()),
         (31, "exposure".into(), "fcc8937371b9f5eb36a6320617a104326def406ee2eb2d494a0e1879db14bfe2b11622e3671cfe560a3261e4b69cd25f".into()),
         (32, "tickets".into(), "4f5c0cd43f9dd89fc58a11eab3e73d4ce0b6acdd65eb04704f951126eb255f5e07ad2f8541780b4a2dfb8910b19921fd".into()),
-        (33, "dotnet".into(), "b13f0bb8416a2e0b0d404b77d9e322f3257e0a6ebce1ba39358d34b43817d56b7911762f00cfdf04ff8c4e57decd73e6".into()),
+        (33, "dotnet".into(), "daee7d82ebf4d9412f78d7d128ad39e186d6956393f3f128dabfbeccf19baf9ea0e6a7b6de980cfaa442b77224ad7395".into()),
     ]);
     // And both stores are seeded with the same products: SQLite's literals read as written, PostgreSQL's E'' ones with
     // their escapes (the only escapes they use are doubled backslashes).
