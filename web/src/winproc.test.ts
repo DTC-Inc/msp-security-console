@@ -1,6 +1,6 @@
 // The Windows and running-processes views' words, against the data the server sends, and their addresses.
 import { expect, test } from "bun:test";
-import { STATES, TRUST, fixNote, known, readable, stateOf } from "./winproc";
+import { DOTNET_STATES, STATES, TRUST, dotnetNote, fixNote, known, readable, stateOf } from "./winproc";
 import { processesHref, windowsHref } from "./nav";
 
 test("a device's states read worst first, and unknown is never up to date", () => {
@@ -29,4 +29,13 @@ test("every view and filter has an address", () => {
   expect(windowsHref({ device: 701 })).toBe("/windows?device=701");
   expect(processesHref({ q: "a".repeat(64) })).toBe(`/processes?q=${"a".repeat(64)}`);
   expect(processesHref({ org: 7, trust: "unsigned" })).toBe("/processes?org=7&trust=unsigned");
+});
+
+test("the .NET Framework's line: what it needs, what NinjaOne says, and what is assumed", () => {
+  const d = { dotnet_state: "vulnerable", dotnet_needed_kb: "5137285 or 5137288", dotnet_pending_kb: "5137288", dotnet_failed_kb: null, dotnet_failed_at: null, dotnet_assumed_kb: null };
+  expect(dotnetNote(d)).toBe(".NET Framework needs KB5137285 or KB5137288 · KB5137288 is waiting in NinjaOne");
+  expect(dotnetNote({ ...d, dotnet_state: "unknown", dotnet_needed_kb: null, dotnet_pending_kb: null })).toContain("isn't counted as fixed");
+  expect(dotnetNote({ ...d, dotnet_state: "patched", dotnet_needed_kb: null, dotnet_pending_kb: null, dotnet_assumed_kb: "5137295" })).toBe("fixed through the Windows update; still needs KB5137295 if it runs .NET 4.8");
+  expect(dotnetNote({ ...d, dotnet_state: null, dotnet_needed_kb: null, dotnet_pending_kb: null })).toBe("");
+  expect(DOTNET_STATES.map((s) => s.id)).toEqual(["dotnet_vulnerable", "dotnet_unknown"]);
 });
