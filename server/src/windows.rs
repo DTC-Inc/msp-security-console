@@ -491,6 +491,7 @@ pub struct DotnetFinding { pub device_id: i64, pub cve: String, pub state: &'sta
 ///   - the named KB is installed (a .NET update, or the Windows update that carries it), or
 ///   - a .NET cumulative update of that Windows release came out in that month or later, or
 ///   - the update is a Windows one and the device's revision is at or past it.
+///
 /// Otherwise `vulnerable`, except that a device with no install data at all (no Windows or .NET update read from NinjaOne, no revision), or
 /// a .NET update installed whose month can't be told, is `unknown`: never fixed. No fixes held for its build: no state.
 /// `assumed_kb`: closed only through the Windows update while a .NET-only update of the same CVE isn't installed: the device is

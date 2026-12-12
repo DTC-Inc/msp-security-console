@@ -195,7 +195,11 @@ pub async fn match_windows(pool: &Pool) -> Result<Value, String> {
         sqlx::query_as("SELECT device_id, kb FROM os_patch WHERE kind = 'os' AND status IN ('APPROVED', 'MANUAL') AND kb IS NOT NULL").fetch_all(p).await.map_err(db)?,
         sqlx::query_as("SELECT device_id, kb, at FROM os_patch WHERE kind = 'os' AND status = 'FAILED' AND kb IS NOT NULL AND at > $1").bind(store::Ts(since)).fetch_all(p).await.map_err(db)?));
     type NetRow = (String, String, String, String, bool, i64, Option<String>, String, Option<String>, bool, Option<String>);
-    let (net_fixes, net_installed, net_pending, net_failed, net_months): (Vec<NetRow>, Vec<(i64, String, Option<String>)>, Vec<(i64, String, Option<String>)>, Vec<(i64, String, Option<String>, chrono::DateTime<chrono::Utc>)>, Vec<(String, String)>) = crate::on_pool!(pool, p, pg => (
+    type NetUpdate = (i64, String, Option<String>);
+    type NetFailed = (i64, String, Option<String>, chrono::DateTime<chrono::Utc>);
+    // The .NET fixes, installed, waiting and failed updates, and each KB's month.
+    type Net = (Vec<NetRow>, Vec<NetUpdate>, Vec<NetUpdate>, Vec<NetFailed>, Vec<(String, String)>);
+    let (net_fixes, net_installed, net_pending, net_failed, net_months): Net = crate::on_pool!(pool, p, pg => (
         sqlx::query_as(if pg {
             "SELECT cve, product_id, kb, product, server, build_major, fixed_version, release, severity, exploited, title FROM sec_msrc_dotnet_fix WHERE build_major = ANY($1)"
         } else {
