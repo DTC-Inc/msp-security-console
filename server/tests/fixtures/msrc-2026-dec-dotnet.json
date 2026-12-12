@@ -1,0 +1,1021 @@
+{
+ "_about": "Fragments of Microsoft's real CVRF for 2026-Dec (api.msrc.microsoft.com/cvrf/v3.0/cvrf/2026-Dec, read 2026-12-11): the .NET Framework CVE and one Windows CVE, cut to the products the tests use and the fields the console reads. The values are Microsoft's, including an Exploited:Yes threat that names no product.",
+ "ProductTree": {
+  "FullProductName": [
+   {
+    "ProductID": "10816",
+    "Value": "Windows Server 2016"
+   },
+   {
+    "ProductID": "10853",
+    "Value": "Windows 10 Version 1607 for x64-based Systems"
+   },
+   {
+    "ProductID": "11569",
+    "Value": "Windows 10 Version 1809 for x64-based Systems"
+   },
+   {
+    "ProductID": "11571",
+    "Value": "Windows Server 2019"
+   },
+   {
+    "ProductID": "11650-10816",
+    "Value": "Microsoft .NET Framework 4.8 on Windows Server 2016"
+   },
+   {
+    "ProductID": "11650-22028",
+    "Value": "Microsoft .NET Framework 4.8 on Windows 10 version 1607"
+   },
+   {
+    "ProductID": "11676-11571",
+    "Value": "Microsoft .NET Framework 3.5 AND 4.8 on Windows Server 2019"
+   },
+   {
+    "ProductID": "11676-11923",
+    "Value": "Microsoft .NET Framework 3.5 AND 4.8 on Windows Server 2022"
+   },
+   {
+    "ProductID": "11676-21983",
+    "Value": "Microsoft .NET Framework 3.5 AND 4.8 on Windows 10 version 21H2"
+   },
+   {
+    "ProductID": "11676-21984",
+    "Value": "Microsoft .NET Framework 3.5 AND 4.8 on Windows 10 version 22H2"
+   },
+   {
+    "ProductID": "11676-22029",
+    "Value": "Microsoft .NET Framework 3.5 AND 4.8 on Windows 10 version 1809"
+   },
+   {
+    "ProductID": "11677-22029",
+    "Value": "Microsoft .NET Framework 3.5 AND 4.7.2 on Windows 10 version 1809"
+   },
+   {
+    "ProductID": "11723-10816",
+    "Value": "Microsoft .NET Framework 3.5 AND 4.6.2/4.7/4.7.1/4.7.2 on Windows Server 2016"
+   },
+   {
+    "ProductID": "11723-11571",
+    "Value": "Microsoft .NET Framework 3.5 AND 4.6.2/4.7/4.7.1/4.7.2 on Windows Server 2019"
+   },
+   {
+    "ProductID": "11723-22028",
+    "Value": "Microsoft .NET Framework 3.5 AND 4.6.2/4.7/4.7.1/4.7.2 on Windows 10 version 1607"
+   },
+   {
+    "ProductID": "11923",
+    "Value": "Windows Server 2022"
+   },
+   {
+    "ProductID": "12078-21987",
+    "Value": "Microsoft .NET Framework 4.8.1 on Windows 11 version 26H1"
+   },
+   {
+    "ProductID": "12079-11923",
+    "Value": "Microsoft .NET Framework 3.5 AND 4.8.1 on Windows Server 2022"
+   },
+   {
+    "ProductID": "12079-12436",
+    "Value": "Microsoft .NET Framework 3.5 AND 4.8.1 on Windows Server 2025"
+   },
+   {
+    "ProductID": "12079-21983",
+    "Value": "Microsoft .NET Framework 3.5 AND 4.8.1 on Windows 10 version 21H2"
+   },
+   {
+    "ProductID": "12079-21984",
+    "Value": "Microsoft .NET Framework 3.5 AND 4.8.1 on Windows 10 version 22H2"
+   },
+   {
+    "ProductID": "12079-21985",
+    "Value": "Microsoft .NET Framework 3.5 AND 4.8.1 on Windows 11 version 24H2"
+   },
+   {
+    "ProductID": "12079-21986",
+    "Value": "Microsoft .NET Framework 3.5 AND 4.8.1 on Windows 11 version 25H2"
+   },
+   {
+    "ProductID": "12079-21989",
+    "Value": "Microsoft .NET Framework 3.5 AND 4.8.1 on Windows 11 version 26H2"
+   },
+   {
+    "ProductID": "12097",
+    "Value": "Windows 10 Version 22H2 for x64-based Systems"
+   },
+   {
+    "ProductID": "12390",
+    "Value": "Windows 11 Version 24H2 for x64-based Systems"
+   },
+   {
+    "ProductID": "12436",
+    "Value": "Windows Server 2025"
+   },
+   {
+    "ProductID": "20438",
+    "Value": "Windows 11 Version 25H2 for x64-based Systems"
+   },
+   {
+    "ProductID": "20853",
+    "Value": "Windows 11 version 26H1 for x64-based Systems"
+   },
+   {
+    "ProductID": "21946",
+    "Value": "Windows 11 Version 26H2 for x64-based Systems"
+   },
+   {
+    "ProductID": "2472-21987",
+    "Value": "Microsoft .NET Framework 3.5 on Windows 11 version 26H1"
+   }
+  ]
+ },
+ "Vulnerability": [
+  {
+   "CVE": "CVE-2026-142748",
+   "Title": {
+    "Value": ".NET Framework Remote Code Execution Vulnerability"
+   },
+   "Threats": [
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Remote Code Execution"
+     },
+     "ProductID": [
+      "2472-21987"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Remote Code Execution"
+     },
+     "ProductID": [
+      "11723-22028"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Remote Code Execution"
+     },
+     "ProductID": [
+      "11723-10816"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Remote Code Execution"
+     },
+     "ProductID": [
+      "11723-11571"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Remote Code Execution"
+     },
+     "ProductID": [
+      "11677-22029"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Remote Code Execution"
+     },
+     "ProductID": [
+      "11676-22029"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Remote Code Execution"
+     },
+     "ProductID": [
+      "11676-21983"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Remote Code Execution"
+     },
+     "ProductID": [
+      "11676-21984"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Remote Code Execution"
+     },
+     "ProductID": [
+      "11676-11571"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Remote Code Execution"
+     },
+     "ProductID": [
+      "11676-11923"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Remote Code Execution"
+     },
+     "ProductID": [
+      "12079-21983"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Remote Code Execution"
+     },
+     "ProductID": [
+      "12079-21984"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Remote Code Execution"
+     },
+     "ProductID": [
+      "12079-21985"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Remote Code Execution"
+     },
+     "ProductID": [
+      "12079-21986"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Remote Code Execution"
+     },
+     "ProductID": [
+      "12079-21989"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Remote Code Execution"
+     },
+     "ProductID": [
+      "12079-11923"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Remote Code Execution"
+     },
+     "ProductID": [
+      "12079-12436"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Remote Code Execution"
+     },
+     "ProductID": [
+      "11650-22028"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Remote Code Execution"
+     },
+     "ProductID": [
+      "11650-10816"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Remote Code Execution"
+     },
+     "ProductID": [
+      "12078-21987"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Critical"
+     },
+     "ProductID": [
+      "2472-21987"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Critical"
+     },
+     "ProductID": [
+      "11723-22028"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Critical"
+     },
+     "ProductID": [
+      "11723-10816"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Critical"
+     },
+     "ProductID": [
+      "11723-11571"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Critical"
+     },
+     "ProductID": [
+      "11677-22029"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Critical"
+     },
+     "ProductID": [
+      "11676-22029"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Critical"
+     },
+     "ProductID": [
+      "11676-21983"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Critical"
+     },
+     "ProductID": [
+      "11676-21984"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Critical"
+     },
+     "ProductID": [
+      "11676-11571"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Critical"
+     },
+     "ProductID": [
+      "11676-11923"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Critical"
+     },
+     "ProductID": [
+      "12079-21983"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Critical"
+     },
+     "ProductID": [
+      "12079-21984"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Critical"
+     },
+     "ProductID": [
+      "12079-21985"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Critical"
+     },
+     "ProductID": [
+      "12079-21986"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Critical"
+     },
+     "ProductID": [
+      "12079-21989"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Critical"
+     },
+     "ProductID": [
+      "12079-11923"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Critical"
+     },
+     "ProductID": [
+      "12079-12436"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Critical"
+     },
+     "ProductID": [
+      "11650-22028"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Critical"
+     },
+     "ProductID": [
+      "11650-10816"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Critical"
+     },
+     "ProductID": [
+      "12078-21987"
+     ]
+    },
+    {
+     "Type": 1,
+     "Description": {
+      "Value": "Publicly Disclosed:No;Exploited:Yes;Latest Software Release:Exploitation More Likely"
+     }
+    }
+   ],
+   "Remediations": [
+    {
+     "Description": {
+      "Value": "5138063"
+     },
+     "ProductID": [
+      "2472-21987"
+     ],
+     "Type": 2,
+     "SubType": "Security Update",
+     "FixedBuild": "2.0.50727.9192"
+    },
+    {
+     "Description": {
+      "Value": "5134786"
+     },
+     "ProductID": [
+      "11723-22028",
+      "11723-10816"
+     ],
+     "Type": 2,
+     "SubType": "Security Update",
+     "FixedBuild": "2.0.50727.8990 AND 4.7.4152.0"
+    },
+    {
+     "Description": {
+      "Value": "5137290"
+     },
+     "ProductID": [
+      "11723-11571",
+      "11677-22029"
+     ],
+     "Type": 2,
+     "SubType": "Security Update",
+     "FixedBuild": "2.0.50727.9077 AND 4.7.4152.0"
+    },
+    {
+     "Description": {
+      "Value": "5137289"
+     },
+     "ProductID": [
+      "11676-22029",
+      "11676-11571"
+     ],
+     "Type": 2,
+     "SubType": "Security Update",
+     "FixedBuild": "2.0.50727.9077 AND 4.8.4813.0"
+    },
+    {
+     "Description": {
+      "Value": "5137288"
+     },
+     "ProductID": [
+      "11676-21983",
+      "11676-21984"
+     ],
+     "Type": 2,
+     "SubType": "Security Update",
+     "FixedBuild": "2.0.50727.9192 AND 4.8.4813.0"
+    },
+    {
+     "Description": {
+      "Value": "5137287"
+     },
+     "ProductID": [
+      "11676-11923"
+     ],
+     "Type": 2,
+     "SubType": "Security Update",
+     "FixedBuild": "2.0.50727.9192 AND 4.8.4813.0"
+    },
+    {
+     "Description": {
+      "Value": "5137285"
+     },
+     "ProductID": [
+      "12079-21983",
+      "12079-21984"
+     ],
+     "Type": 2,
+     "SubType": "Security Update",
+     "FixedBuild": "2.0.50727.9192 AND 4.8.9366.0"
+    },
+    {
+     "Description": {
+      "Value": "5137282"
+     },
+     "ProductID": [
+      "12079-21985",
+      "12079-21986",
+      "12079-12436"
+     ],
+     "Type": 2,
+     "SubType": "Security Update",
+     "FixedBuild": "2.0.50727.9192 AND 4.8.9366.0"
+    },
+    {
+     "Description": {
+      "Value": "5137299"
+     },
+     "ProductID": [
+      "12079-21989"
+     ],
+     "Type": 2,
+     "SubType": "Security Update",
+     "FixedBuild": "2.0.50727.9192 AND 4.8.10011.0"
+    },
+    {
+     "Description": {
+      "Value": "5137284"
+     },
+     "ProductID": [
+      "12079-11923"
+     ],
+     "Type": 2,
+     "SubType": "Security Update",
+     "FixedBuild": "2.0.50727.9192 AND 4.8.9366.0"
+    },
+    {
+     "Description": {
+      "Value": "5137295"
+     },
+     "ProductID": [
+      "11650-22028",
+      "11650-10816"
+     ],
+     "Type": 2,
+     "SubType": "Security Update",
+     "FixedBuild": "4.8.4813.0"
+    },
+    {
+     "Description": {
+      "Value": "5137297"
+     },
+     "ProductID": [
+      "12078-21987"
+     ],
+     "Type": 2,
+     "SubType": "Security Update",
+     "FixedBuild": "4.8.9366.0"
+    }
+   ]
+  },
+  {
+   "CVE": "CVE-2026-88108",
+   "Title": {
+    "Value": "Windows Message Queuing Denial of Service Vulnerability"
+   },
+   "Threats": [
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Denial of Service"
+     },
+     "ProductID": [
+      "10853"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Denial of Service"
+     },
+     "ProductID": [
+      "10816"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Denial of Service"
+     },
+     "ProductID": [
+      "11569"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Denial of Service"
+     },
+     "ProductID": [
+      "11571"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Denial of Service"
+     },
+     "ProductID": [
+      "12097"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Denial of Service"
+     },
+     "ProductID": [
+      "11923"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Denial of Service"
+     },
+     "ProductID": [
+      "12390"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Denial of Service"
+     },
+     "ProductID": [
+      "20438"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Denial of Service"
+     },
+     "ProductID": [
+      "21946"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Denial of Service"
+     },
+     "ProductID": [
+      "12436"
+     ]
+    },
+    {
+     "Type": 0,
+     "Description": {
+      "Value": "Denial of Service"
+     },
+     "ProductID": [
+      "20853"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Important"
+     },
+     "ProductID": [
+      "10853"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Important"
+     },
+     "ProductID": [
+      "10816"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Important"
+     },
+     "ProductID": [
+      "11569"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Important"
+     },
+     "ProductID": [
+      "11571"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Important"
+     },
+     "ProductID": [
+      "12097"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Important"
+     },
+     "ProductID": [
+      "11923"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Important"
+     },
+     "ProductID": [
+      "12390"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Important"
+     },
+     "ProductID": [
+      "20438"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Important"
+     },
+     "ProductID": [
+      "21946"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Important"
+     },
+     "ProductID": [
+      "12436"
+     ]
+    },
+    {
+     "Type": 3,
+     "Description": {
+      "Value": "Important"
+     },
+     "ProductID": [
+      "20853"
+     ]
+    },
+    {
+     "Type": 1,
+     "Description": {
+      "Value": "Publicly Disclosed:No;Exploited:No;Latest Software Release:Exploitation Unlikely"
+     }
+    }
+   ],
+   "Remediations": [
+    {
+     "Description": {
+      "Value": "5134786"
+     },
+     "ProductID": [
+      "10853",
+      "10816"
+     ],
+     "Type": 2,
+     "SubType": "Security Update",
+     "FixedBuild": "10.0.14393.9782",
+     "Supercedence": "5131291"
+    },
+    {
+     "Description": {
+      "Value": "5134640"
+     },
+     "ProductID": [
+      "11569",
+      "11571"
+     ],
+     "Type": 2,
+     "SubType": "Security Update",
+     "FixedBuild": "10.0.17763.9623",
+     "Supercedence": "5131085"
+    },
+    {
+     "Description": {
+      "Value": "5134642"
+     },
+     "ProductID": [
+      "12097"
+     ],
+     "Type": 2,
+     "SubType": "Security Update",
+     "FixedBuild": "10.0.19045.7940",
+     "Supercedence": "5131096"
+    },
+    {
+     "Description": {
+      "Value": "5133464"
+     },
+     "ProductID": [
+      "11923"
+     ],
+     "Type": 2,
+     "SubType": "Security Update",
+     "FixedBuild": "10.0.20348.6016",
+     "Supercedence": "5131090"
+    },
+    {
+     "Description": {
+      "Value": "5135566"
+     },
+     "ProductID": [
+      "12390"
+     ],
+     "Type": 2,
+     "SubType": "Security Update",
+     "FixedBuild": "10.0.26100.10248",
+     "Supercedence": "5132061"
+    },
+    {
+     "Description": {
+      "Value": "5135659"
+     },
+     "ProductID": [
+      "12390"
+     ],
+     "Type": 2,
+     "SubType": "Security Hotpatch Update",
+     "FixedBuild": "10.0.26100.10185",
+     "Supercedence": "5132043"
+    },
+    {
+     "Description": {
+      "Value": "5135566"
+     },
+     "ProductID": [
+      "20438"
+     ],
+     "Type": 2,
+     "SubType": "Security Update",
+     "FixedBuild": "10.0.26200.10248",
+     "Supercedence": "5132061"
+    },
+    {
+     "Description": {
+      "Value": "5135659"
+     },
+     "ProductID": [
+      "20438"
+     ],
+     "Type": 2,
+     "SubType": "Security Hotpatch Update",
+     "FixedBuild": "10.0.26200.10185",
+     "Supercedence": "5132043"
+    },
+    {
+     "Description": {
+      "Value": "5135566"
+     },
+     "ProductID": [
+      "21946"
+     ],
+     "Type": 2,
+     "SubType": "Security Update",
+     "FixedBuild": "10.0.26300.10248",
+     "Supercedence": "5132061"
+    },
+    {
+     "Description": {
+      "Value": "5135659"
+     },
+     "ProductID": [
+      "21946"
+     ],
+     "Type": 2,
+     "SubType": "Security Hotpatch Update",
+     "FixedBuild": "10.0.26300.10185",
+     "Supercedence": "5132043"
+    },
+    {
+     "Description": {
+      "Value": "5134635"
+     },
+     "ProductID": [
+      "12436"
+     ],
+     "Type": 2,
+     "SubType": "Security Update",
+     "FixedBuild": "10.0.26100.34029",
+     "Supercedence": "5131080"
+    },
+    {
+     "Description": {
+      "Value": "5134633"
+     },
+     "ProductID": [
+      "12436"
+     ],
+     "Type": 2,
+     "SubType": "Security Hotpatch Update",
+     "FixedBuild": "10.0.26100.33917",
+     "Supercedence": "5131077"
+    },
+    {
+     "Description": {
+      "Value": "5135564"
+     },
+     "ProductID": [
+      "20853"
+     ],
+     "Type": 2,
+     "SubType": "Security Update",
+     "FixedBuild": "10.0.28000.3779",
+     "Supercedence": "5132059"
+    }
+   ]
+  }
+ ]
+}

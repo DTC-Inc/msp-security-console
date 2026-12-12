@@ -202,7 +202,7 @@ impl Store {
     /// What each product key reads as: the product map's label, else an advisory's, else Windows for Microsoft's
     /// updates, else Blackpoint's words.
     pub(crate) async fn labels(&self, keys: &[String]) -> Result<HashMap<String, String>, Failure> {
-        let mut m: HashMap<String, String> = HashMap::from([("msrc:windows".to_string(), "Windows".to_string())]);
+        let mut m: HashMap<String, String> = HashMap::from([("msrc:windows".to_string(), "Windows".to_string()), ("msrc:dotnet".to_string(), ".NET Framework".to_string())]);
         let want: Vec<String> = keys.iter().filter(|k| !m.contains_key(*k)).cloned().collect();
         if !want.is_empty() {
             let (a, b): (Vec<(String, String)>, Vec<(String, Option<String>)>) = crate::on_pool!(&self.pool, db, pg => (

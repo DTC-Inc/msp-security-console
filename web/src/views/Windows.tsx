@@ -7,12 +7,13 @@ import { evidence } from "../api";
 import { cveHref, orgOf, windowsHref } from "../nav";
 import { cvssRole, role } from "../theme";
 import { Busy, Err, Muted, Panel, Tag, plural } from "../ui";
-import { STATES, fixNote, kb, stateOf } from "../winproc";
+import { DOTNET_STATES, STATES, dotnetNote, fixNote, kb, kbs, stateOf, type DotnetState } from "../winproc";
 
 type Device = { device_id: number; name: string; org_id: number; org_name: string | null; device_class: string; os_name: string | null; server: boolean; build: string | null;
   rev_source: string | null; state: string; needed_kb: string | null; needed_build: string | null; latest_kb: string | null; cve_count: number | null; exploited_count: number | null;
-  critical_count: number | null; update_pending_kb: string | null; update_failed_kb: string | null; update_failed_at: string | null };
-type Cve = { cve_id: string; title: string | null; severity: string | null; exploited: boolean; kev: boolean; cvss: number | null; devices: number; kbs: { kb: string; fixed_build: string; devices: number }[] };
+  critical_count: number | null; update_pending_kb: string | null; update_failed_kb: string | null; update_failed_at: string | null;
+  dotnet_cve_count: number | null; dotnet_exploited_count: number | null } & DotnetState;
+type Cve = { cve_id: string; title: string | null; severity: string | null; exploited: boolean; kev: boolean; cvss: number | null; devices: number; kbs: { kb: string; fixed_build: string; devices: number }[]; dotnet_kbs: { kb: string; devices: number }[] };
 
 
 
@@ -20,11 +21,12 @@ export default function Windows() {
   const [search, setSearch] = useSearchParams<{ org?: string; name?: string; device?: string; state?: string; cve?: string }>();
   const org = () => orgOf(search.org);
   const device = () => orgOf(search.device);
-  const state = () => (STATES.some((s) => s.id === search.state) ? search.state : undefined);
+  const state = () => (STATES.some((s) => s.id === search.state) || DOTNET_STATES.some((s) => s.id === search.state) ? search.state : undefined);
   const cve = () => (search.cve && /^CVE-\d{4}-\d+$/i.test(search.cve) ? search.cve.toUpperCase() : undefined);
   const scope = () => ({ ...(org() ? { org_id: org()! } : {}), ...(device() ? { device_id: device()! } : {}), ...(cve() ? { cve_id: cve()! } : {}) });
   const [devs, setDevs] = createSignal<Device[]>([]);
   const [totals, setTotals] = createSignal<Record<string, number> | null>(null);
+  const [dotnetTotals, setDotnetTotals] = createSignal<Record<string, number> | null>(null);
   const [cves, setCves] = createSignal<Cve[]>([]);
   const [cveTotals, setCveTotals] = createSignal<Record<string, number> | null>(null);
   const [next, setNext] = createSignal<{ d: string | null; c: string | null }>({ d: null, c: null });
@@ -38,6 +40,7 @@ export default function Windows() {
     if (a.error) { setErr(a.error); return; }
     setDevs((r) => (cursor ? [...r, ...(a.data ?? [])] : a.data ?? []));
     setTotals(a.totals ?? null);
+    setDotnetTotals((a as { dotnet_totals?: Record<string, number> }).dotnet_totals ?? null);
     setNext((n) => ({ ...n, d: a.next_cursor ?? null }));
   };
   const loadCves = async (cursor?: string) => {
@@ -50,7 +53,7 @@ export default function Windows() {
     setNext((n) => ({ ...n, c: a.next_cursor ?? null }));
   };
   createEffect(on([org, device, state, cve], async () => {
-    ask++; setErr(""); setBusy(true); setDevs([]); setCves([]); setTotals(null); setCveTotals(null);
+    ask++; setErr(""); setBusy(true); setDevs([]); setCves([]); setTotals(null); setDotnetTotals(null); setCveTotals(null);
     await Promise.all([loadDevices(), loadCves()]);
     setBusy(false);
   }));
@@ -75,10 +78,15 @@ export default function Windows() {
               {s.label}: {totals()![s.id] ?? 0}
             </A>
           </li>}</For>
+          <For each={DOTNET_STATES}>{(s) => <li>
+            <A href={narrow(state() === s.id ? undefined : s.id)} class="chip" aria-current={state() === s.id ? "true" : undefined} title={s.says}>
+              {s.label}: {dotnetTotals()?.[s.id.replace("dotnet_", "")] ?? 0}
+            </A>
+          </li>}</For>
         </ul>
       </Show>
       <Show when={!busy() && !err() && devs().length === 0}>
-        <p>{state() ? `No Windows device here is “${stateOf(state()!).label}”.` : "No Windows devices here yet. They appear once NinjaOne's devices and Microsoft's updates have been read."}</p>
+        <p>{state() ? `No Windows device here is “${(DOTNET_STATES.find((s) => s.id === state()) ?? stateOf(state()!)).label}”.` : "No Windows devices here yet. They appear once NinjaOne's devices and Microsoft's updates have been read."}</p>
       </Show>
       <ul class="rows"><For each={devs()}>{(d) => <li class="row">
         <span class="grow">
@@ -87,16 +95,18 @@ export default function Windows() {
           <div class="muted">{d.os_name ?? "Windows"}{d.build ? ` · build ${d.build}` : ""}{d.rev_source === "updates" ? " (from its installed updates)" : ""}</div>
           <Show when={d.state === "vulnerable" && d.needed_kb}><div class="muted">Needs {kb(d.needed_kb!)} ({d.needed_build}){fixNote(d) ? ` · ${fixNote(d)}` : ""}</div></Show>
           <Show when={d.state !== "vulnerable" && fixNote(d)}><div class="muted">{fixNote(d)}</div></Show>
+          <Show when={dotnetNote(d)}><div class="muted">{dotnetNote(d)}</div></Show>
         </span>
         <Tag text={stateOf(d.state).label} fill={stateOf(d.state).fill} />
-        <span class="num"><Show when={d.cve_count} fallback={<Muted>—</Muted>}>
-          <A href={windowsHref({ device: d.device_id })} aria-label={`${plural(d.cve_count!, "open CVE")} on ${d.name}`}>{plural(d.cve_count!, "CVE")}</A>
+        <Show when={d.dotnet_state === "vulnerable" || d.dotnet_state === "unknown"}><Tag text={DOTNET_STATES.find((s) => s.id === `dotnet_${d.dotnet_state}`)!.label} fill={DOTNET_STATES.find((s) => s.id === `dotnet_${d.dotnet_state}`)!.fill} /></Show>
+        <span class="num"><Show when={(d.cve_count ?? 0) + (d.dotnet_cve_count ?? 0) > 0} fallback={<Muted>—</Muted>}>
+          <A href={windowsHref({ device: d.device_id })} aria-label={`${plural((d.cve_count ?? 0) + (d.dotnet_cve_count ?? 0), "open CVE")} on ${d.name}`}>{plural((d.cve_count ?? 0) + (d.dotnet_cve_count ?? 0), "CVE")}</A>
         </Show></span>
       </li>}</For></ul>
       <Show when={next().d}><div class="actions"><button type="button" onClick={() => loadDevices(next().d!)}>More devices</button></div></Show>
     </Panel>
 
-    <Panel title="Open Windows CVEs" right={<Show when={cveTotals()}><Muted>{`${plural(cveTotals()!.cves ?? 0, "CVE")} on ${plural(cveTotals()!.devices ?? 0, "device")} · exploited first`}</Muted></Show>}>
+    <Panel title="Open Windows and .NET Framework CVEs" right={<Show when={cveTotals()}><Muted>{`${plural(cveTotals()!.cves ?? 0, "CVE")} on ${plural(cveTotals()!.devices ?? 0, "device")} · exploited first`}</Muted></Show>}>
       <Show when={!busy() && !err() && cves().length === 0}><p>No open Windows CVEs here: every device Microsoft's data covers has the updates it needs, or its patch level can't be read (see above).</p></Show>
       <ul class="rows"><For each={cves()}>{(c) => <li class="row">
         <span class="grow">
@@ -104,7 +114,8 @@ export default function Windows() {
           <Show when={c.exploited}><Tag text="exploited" fill="x-kev-fill" /></Show>
           <Show when={c.kev}><Tag text="KEV" fill="x-ransomware-fill" /></Show>
           <Show when={c.title}><div class="muted">{c.title}</div></Show>
-          <div class="muted">Fixed by {c.kbs.map((k) => `${kb(k.kb)} (${k.fixed_build}${c.kbs.length > 1 ? `, ${plural(k.devices, "device")}` : ""})`).join(", ")}</div>
+          <Show when={c.dotnet_kbs.length > 0}><div class="muted">.NET Framework: fixed by {c.dotnet_kbs.map((k) => `${kbs(k.kb)}${c.dotnet_kbs.length > 1 ? ` (${plural(k.devices, "device")})` : ""}`).join(", ")}</div></Show>
+          <Show when={c.kbs.length > 0}><div class="muted">Fixed by {c.kbs.map((k) => `${kb(k.kb)} (${k.fixed_build}${c.kbs.length > 1 ? `, ${plural(k.devices, "device")}` : ""})`).join(", ")}</div></Show>
         </span>
         <span class="num"><Show when={c.devices > 0} fallback={plural(c.devices, "device")}>
           <A href={windowsHref({ org: org() ?? undefined, name: search.name, device: device() ?? undefined, cve: c.cve_id })} aria-label={`The ${plural(c.devices, "device")} with ${c.cve_id} open`}>{plural(c.devices, "device")}</A>
