@@ -47,7 +47,7 @@ async fn migrations_apply_once_and_two_processes_starting_together_apply_nothing
     let n = count(&db.pool, "SELECT count(*) FROM _sqlx_migrations WHERE success").await;
     let expected = match db.backend { Backend::Sqlite => msp_console::db::sqlite::MIGRATOR.iter().count(), Backend::Postgres => msp_console::db::postgres::MIGRATOR.iter().count() };
     assert_eq!(n as usize, expected);
-    assert_eq!(expected, 13, "the first five, the advisories (0010), Windows, processes and the full NVD (0020 to 0022), Blackpoint, exposure and tickets (0030 to 0032), and the .NET Framework (0033)");
+    assert_eq!(expected, 14, "the first five, the advisories (0010), Windows, processes and the full NVD (0020 to 0022), Blackpoint, exposure and tickets (0030 to 0032), the .NET Framework (0033) and the MSRC re-read (0034)");
     assert_eq!(count(&db.pool, "SELECT count(*) FROM sec_product").await, 22, "the seed applied once, not three times");
 }
 
@@ -72,6 +72,7 @@ fn the_sqlite_migrations_are_the_ones_an_existing_store_already_has() {
         (31, "exposure".into(), "fcc8937371b9f5eb36a6320617a104326def406ee2eb2d494a0e1879db14bfe2b11622e3671cfe560a3261e4b69cd25f".into()),
         (32, "tickets".into(), "4f5c0cd43f9dd89fc58a11eab3e73d4ce0b6acdd65eb04704f951126eb255f5e07ad2f8541780b4a2dfb8910b19921fd".into()),
         (33, "dotnet".into(), "daee7d82ebf4d9412f78d7d128ad39e186d6956393f3f128dabfbeccf19baf9ea0e6a7b6de980cfaa442b77224ad7395".into()),
+        (34, "msrc reread".into(), "9d1a9602393176c05ad643e05559b13317f79012fa761105a303285b753ac3bd7133d71313c0044ecb9ccc6195679681".into()),
     ]);
     // And both stores are seeded with the same products: SQLite's literals read as written, PostgreSQL's E'' ones with
     // their escapes (the only escapes they use are doubled backslashes).
