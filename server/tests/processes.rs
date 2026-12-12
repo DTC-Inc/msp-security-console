@@ -179,8 +179,11 @@ async fn op(store: &Store, body: Value) -> Value {
 }
 
 async fn processes_are_read_quietly_classified_and_reviewed(db: TestDb) {
-    let n = Arc::new(Ninjas { payload: Mutex::new([(701, (sha('1'), doc("2026-11-05T17:53:17Z", fleet()))),
-        (702, (sha('2'), { let mut d = doc("2026-11-05T17:53:17Z", fleet()); d["schema"] = json!(2); d }))].into()) });
+    // Relative to today: the job prunes a device not seen for 30 days, so fixed dates age out and the run deletes what it just wrote.
+    let days_ago = |d: i64| (chrono::Utc::now() - chrono::Duration::days(d)).to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+    let (newer, older) = (days_ago(1), days_ago(5));
+    let n = Arc::new(Ninjas { payload: Mutex::new([(701, (sha('1'), doc(&newer, fleet()))),
+        (702, (sha('2'), { let mut d = doc(&newer, fleet()); d["schema"] = json!(2); d }))].into()) });
     let (base, h) = ninja(n.clone()).await;
     for q in ["INSERT INTO client (org_id, name, name_key) VALUES (7, 'Alpha Dental', 'alpha dental')",
               "INSERT INTO device (device_id, org_id, name, device_class) VALUES (701, 7, 'DESIGN-1', 'desktop'), (702, 7, 'DESIGN-2', 'desktop'), (703, 7, 'DESIGN-3', 'desktop')",
@@ -199,7 +202,7 @@ async fn processes_are_read_quietly_classified_and_reviewed(db: TestDb) {
     let o = job.sync(&db.pool).await.unwrap();
     assert_eq!((payload_reads(&h, 701), payload_reads(&h, 702), o.detail["unchanged"].as_i64()), (1, 2, Some(1)), "{}", o.detail);
     // An older payload, under a new hash: downloaded, and never replaces the newer rows.
-    n.payload.lock().unwrap().insert(701, (sha('3'), doc("2026-11-01T00:00:00Z", vec![bin("old.exe", "Old", "Nobody", "1", "Valid", 'f')])));
+    n.payload.lock().unwrap().insert(701, (sha('3'), doc(&older, vec![bin("old.exe", "Old", "Nobody", "1", "Valid", 'f')])));
     let o = job.sync(&db.pool).await.unwrap();
     assert_eq!((o.detail["older"].as_i64(), o.detail["replaced"].as_i64()), (Some(1), Some(0)), "{}", o.detail);
     assert_eq!(count(&db.pool, "SELECT count(*) FROM device_process WHERE device_id = 701").await, 4, "the newer rows stand");
