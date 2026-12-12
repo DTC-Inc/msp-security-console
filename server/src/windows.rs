@@ -115,8 +115,11 @@ pub fn msrc_fixes(doc: &Cvrf) -> Vec<Fix> {
         if cve.is_empty() { continue; }
         let mut severity: BTreeMap<&str, String> = BTreeMap::new();
         let mut exploited: std::collections::BTreeSet<&str> = Default::default();
+        // 2026-Dec's "Exploited:Yes" for some CVEs names no product at all (CVE-2026-105519): it is the CVE's, so it is every product's.
+        let mut exploited_all = false;
         for t in &v.threats {
             let text = t.description.as_ref().map(|d| d.value.0.as_str()).unwrap_or("");
+            if t.kind == Some(THREAT_EXPLOIT) && t.product_id.is_empty() && exploited_re.is_match(text) { exploited_all = true; }
             for id in &t.product_id {
                 if t.kind == Some(THREAT_SEVERITY) && !text.is_empty() { severity.insert(id.0.as_str(), text.to_lowercase()); }
                 if t.kind == Some(THREAT_EXPLOIT) && exploited_re.is_match(text) { exploited.insert(id.0.as_str()); }
@@ -137,7 +140,7 @@ pub fn msrc_fixes(doc: &Cvrf) -> Vec<Fix> {
                 if best.get(id).is_some_and(|prev| prev.fixed_rev <= rev) { continue; }
                 best.insert(id, Fix {
                     cve: cve.to_string(), product_id: id.to_string(), product: product.to_string(), server: server.is_match(product), build_major: b.major,
-                    fixed_build: fixed.to_string(), fixed_rev: rev, kb: kb.clone(), severity: severity.get(id).cloned(), exploited: exploited.contains(id),
+                    fixed_build: fixed.to_string(), fixed_rev: rev, kb: kb.clone(), severity: severity.get(id).cloned(), exploited: exploited_all || exploited.contains(id),
                     title: v.title.as_ref().map(|t| t.value.0.clone()).filter(|s| !s.is_empty()),
                 });
             }
